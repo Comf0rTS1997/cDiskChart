@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+TestResults/
+
+# IDE state
+.vs/
+*.user
+*.suo
+
+# Local scratch: experiment copies, harnesses and their logs
+.work/
+
+# Temporary folders the scanner tests create and remove
+.testdata/

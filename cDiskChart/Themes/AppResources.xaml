@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:cDiskChart.Views.Converters">
+
+    <!-- One entry point, so App.xaml and offscreen hosts load exactly the same app resources on top of Fluent. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Controls.xaml" />
+        <ResourceDictionary Source="AppLogo.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <converters:CategoryToBrushConverter x:Key="CategoryToBrush" />
+    <converters:CategoryToGlyphConverter x:Key="CategoryToGlyph" />
+
+</ResourceDictionary>

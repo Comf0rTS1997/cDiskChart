@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>cDiskChart</AssemblyName>
+    <RootNamespace>cDiskChart</RootNamespace>
+    <!-- Windows without an explicit Icon take the exe's icon, so this covers the taskbar and Alt+Tab too. -->
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <!-- ThemeMode is still marked experimental in .NET 10, yet it is the supported switch for the built-in Fluent theme. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Server GC collects the multi-GB scan tree on parallel high-priority threads instead of on whichever below-normal worker ran out. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <!-- Read back from the assembly by the About dialog, so the name and copyright live in one place. -->
+    <Product>cDiskChart</Product>
+    <Copyright>Copyright © 2026 comf0rts</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="cDiskChart.Tests" />
+  </ItemGroup>
+
+  <!-- Themes\AppLogo.xaml loads these by pack URI, so they must be compiled in as WPF resources. -->
+  <ItemGroup>
+    <Resource Include="Assets\AppLogo-*.png" />
+  </ItemGroup>
+
+  <!-- The About dialog shows these offline; the logical names are the keys AboutLegalText looks them up by. -->
+  <ItemGroup>
+    <AboutLegalText Include="..\LICENSE" LogicalName="cDiskChart.About.License.txt" />
+    <AboutLegalText Include="..\THIRD-PARTY-NOTICES.md" LogicalName="cDiskChart.About.ThirdPartyNotices.md" />
+    <EmbeddedResource Include="@(AboutLegalText)" />
+  </ItemGroup>
+
+  <Target Name="AboutCheckLegalTexts" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('%(AboutLegalText.FullPath)')" Text="The About dialog embeds %(AboutLegalText.FullPath), but that file is missing." />
+  </Target>
+
+</Project>

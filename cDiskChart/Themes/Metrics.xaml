@@ -1,0 +1,146 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Fluent type ramp in Segoe UI Variable; Display optical size for 20 px and up. -->
+    <FontFamily x:Key="UiFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="DisplayFontFamily">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <sys:Double x:Key="FontSizeIconSmall">12</sys:Double>
+    <sys:Double x:Key="FontSizeIcon">16</sys:Double>
+    <sys:Double x:Key="FontSizeIconLarge">32</sys:Double>
+    <sys:Double x:Key="FontSizeIconHero">48</sys:Double>
+
+    <!-- Spacing on the Fluent 4 px grid. -->
+    <Thickness x:Key="ThicknessNone">0</Thickness>
+    <Thickness x:Key="ThicknessHairline">1</Thickness>
+    <Thickness x:Key="PaddingCompact">4</Thickness>
+    <Thickness x:Key="PaddingChip">8,4</Thickness>
+    <Thickness x:Key="PaddingChipCompact">8,0,0,0</Thickness>
+    <Thickness x:Key="PaddingSubtleButton">8,4</Thickness>
+    <!-- Fluent's button padding plus its 1 px border, so a borderless button lines up with standard ones in height and baseline. -->
+    <Thickness x:Key="PaddingSubtleButtonTall">8,6,8,7</Thickness>
+    <Thickness x:Key="PaddingIconButton">8</Thickness>
+    <!-- Pulls a subtle icon button out by its padding, so its glyph lines up with the text edge below it. -->
+    <Thickness x:Key="IconButtonLeadingOutdent">-8,0,0,0</Thickness>
+    <!-- Inside Fluent's 1 px button border, so a 16 px glyph makes the standard 32 px square. -->
+    <Thickness x:Key="PaddingStandardIconButton">7</Thickness>
+    <Thickness x:Key="PaddingCard">16</Thickness>
+    <Thickness x:Key="PaddingPanel">12</Thickness>
+    <Thickness x:Key="PaddingShelf">8</Thickness>
+    <!-- Fluent's horizontal scroll bar is 12 px tall and drawn over the content, so overflowing chips keep clear of it. -->
+    <Thickness x:Key="ShelfScrollBarClearance">0,0,0,12</Thickness>
+    <!-- The vertical bar is 12 px wide and drawn over the content too, so wrapped text keeps clear of it. -->
+    <Thickness x:Key="VerticalScrollBarClearance">0,0,12,0</Thickness>
+    <Thickness x:Key="PaddingListRow">8,4</Thickness>
+    <Thickness x:Key="PaddingRow">16,12</Thickness>
+    <Thickness x:Key="PaddingPage">24,16</Thickness>
+    <Thickness x:Key="PaddingBar">12,4</Thickness>
+    <Thickness x:Key="PaddingSearchHint">12,0,0,0</Thickness>
+    <!-- The view switch sits in the status bar, so frame, thumb inset and segments add up to no more than a caption line with its margin. -->
+    <Thickness x:Key="PaddingViewSwitchSegment">8,1</Thickness>
+    <Thickness x:Key="PaddingViewSwitchFrame">2</Thickness>
+    <Thickness x:Key="ViewSwitchMargin">12,0</Thickness>
+
+    <Thickness x:Key="GapRightSmall">0,0,4,0</Thickness>
+    <Thickness x:Key="GapRight">0,0,8,0</Thickness>
+    <Thickness x:Key="GapRightLarge">0,0,16,0</Thickness>
+    <Thickness x:Key="GapLeftSmall">4,0,0,0</Thickness>
+    <Thickness x:Key="GapLeft">8,0,0,0</Thickness>
+    <Thickness x:Key="GapLeftLarge">16,0,0,0</Thickness>
+    <Thickness x:Key="GapTopSmall">0,4,0,0</Thickness>
+    <Thickness x:Key="GapTop">0,8,0,0</Thickness>
+    <Thickness x:Key="GapTopMedium">0,12,0,0</Thickness>
+    <Thickness x:Key="GapTopLarge">0,16,0,0</Thickness>
+    <Thickness x:Key="GapRow">0,0,0,4</Thickness>
+    <Thickness x:Key="GapChip">0,0,4,4</Thickness>
+    <Thickness x:Key="GapPanel">8</Thickness>
+    <Thickness x:Key="SidePanelMargin">0,8,8,8</Thickness>
+    <Thickness x:Key="CollectorMargin">8,0,8,8</Thickness>
+
+    <Thickness x:Key="BorderTop">0,1,0,0</Thickness>
+    <Thickness x:Key="BorderBottom">0,0,0,1</Thickness>
+    <!-- The view switch thumb sits inset inside the frame's 4 px ControlCornerRadius, so its corners are one pixel tighter to nest. -->
+    <CornerRadius x:Key="ViewSwitchThumbCornerRadius">3</CornerRadius>
+
+    <GridLength x:Key="IconColumnGridWidth">32</GridLength>
+    <GridLength x:Key="SidePanelGridWidth">380</GridLength>
+    <GridLength x:Key="RowActionsGridWidth">192</GridLength>
+    <GridLength x:Key="PercentColumnGridWidth">52</GridLength>
+    <!-- The rate reads "12,345 files/s · 1.2 GB/s", so its column gets twice the share of the other stats. -->
+    <GridLength x:Key="ScanRateColumnGridWidth">2*</GridLength>
+
+    <sys:Double x:Key="SplitterSize">8</sys:Double>
+    <sys:Double x:Key="BarHeight">4</sys:Double>
+    <sys:Double x:Key="NoMinimumSize">0</sys:Double>
+    <!-- Fluent's standard control height: a button with its border, padding and one line of body text. -->
+    <sys:Double x:Key="ControlHeight">32</sys:Double>
+    <sys:Double x:Key="UsageBarWidth">160</sys:Double>
+    <sys:Double x:Key="ScanCardWidth">520</sys:Double>
+    <!-- The live scan card floats over its frosted preview with a soft shadow cast straight down, like the view switch's but deeper. -->
+    <sys:Double x:Key="ScanCardShadowBlurRadius">24</sys:Double>
+    <sys:Double x:Key="ScanCardShadowDepth">8</sys:Double>
+    <!-- The 40 px percentage line ends 6.4 px further below its baseline than the 14 px time-left line, so this lift lines the baselines up. -->
+    <Thickness x:Key="ScanEtaBaselineMargin">0,0,0,6</Thickness>
+
+    <!-- Windows 11 acrylic over the live preview: a 30 px blur as in-app acrylic uses, a translucent tint of the acrylic fill, and a 2 % grain. -->
+    <sys:Double x:Key="AcrylicBlurRadius">30</sys:Double>
+    <sys:Double x:Key="AcrylicTintOpacity">0.45</sys:Double>
+    <sys:Double x:Key="AcrylicNoiseOpacity">0.02</sys:Double>
+    <sys:Double x:Key="RowMinHeight">68</sys:Double>
+    <sys:Double x:Key="SidePanelMinWidth">300</sys:Double>
+    <sys:Double x:Key="CollectorChipMaxWidth">220</sys:Double>
+    <sys:Double x:Key="LegendDotSize">8</sys:Double>
+    <sys:Double x:Key="SearchBoxMinWidth">160</sys:Double>
+    <sys:Double x:Key="ProgressMinimum">0</sys:Double>
+    <sys:Double x:Key="ProgressMaximum">1</sys:Double>
+
+    <!-- Matches Windows Terminal's default window: 120x30 cells of 9x19 px, padding, scrollbar, tab row, frame. -->
+    <sys:Double x:Key="WindowDefaultWidth">1129</sys:Double>
+    <sys:Double x:Key="WindowDefaultHeight">635</sys:Double>
+    <sys:Double x:Key="WindowMinWidth">880</sys:Double>
+    <sys:Double x:Key="WindowMinHeight">560</sys:Double>
+
+    <!-- The title bar is window content; WindowChrome's caption starts below the top resize band, so the two add up to the bar. -->
+    <sys:Double x:Key="TitleBarHeight">40</sys:Double>
+    <sys:Double x:Key="TitleBarCaptionHeight">36</sys:Double>
+    <Thickness x:Key="TitleBarResizeBorderThickness">4</Thickness>
+    <sys:Double x:Key="TitleBarIconSize">16</sys:Double>
+    <Thickness x:Key="PaddingTitleBar">12,0,4,0</Thickness>
+
+    <!-- As tall as the title bar, divider included, around 32 px buttons; the side padding puts their labels on the page's 24 px edge. -->
+    <sys:Double x:Key="CommandBarHeight">40</sys:Double>
+    <Thickness x:Key="PaddingCommandBar">16,0</Thickness>
+
+    <!-- In-window dialogs follow Fluent's ContentDialog: 24 px padding, 320 to 548 px wide. -->
+    <Thickness x:Key="PaddingShellDialog">24</Thickness>
+    <Thickness x:Key="ShellDialogMargin">24</Thickness>
+    <sys:Double x:Key="ShellDialogMinWidth">320</sys:Double>
+    <sys:Double x:Key="ShellDialogMaxWidth">548</sys:Double>
+    <!-- The body sits inside the card's 1 px stroke, so its top corners are one pixel tighter than the card's 8 px. -->
+    <CornerRadius x:Key="ShellDialogBodyCornerRadius">7,7,0,0</CornerRadius>
+    <sys:Double x:Key="AboutLogoSize">64</sys:Double>
+    <!-- About keeps one size for its overview and its legal texts, so the card stays put when switching between them. -->
+    <sys:Double x:Key="AboutBodyWidth">448</sys:Double>
+    <sys:Double x:Key="AboutBodyHeight">288</sys:Double>
+    <!-- As wide as About's body, so the delete progress line fits large counts and the card never resizes while it runs. -->
+    <sys:Double x:Key="DeleteDialogBodyWidth">448</sys:Double>
+
+    <!-- Fluent flyouts: as wide as a tooltip at most, held 4 px off the element that opened them. -->
+    <sys:Double x:Key="FlyoutWidth">320</sys:Double>
+    <sys:Double x:Key="FlyoutGap">4</sys:Double>
+
+    <!-- Fluent's secondary and tertiary accent fills are the primary fill at 90% and 80%. -->
+    <sys:Double x:Key="OpacityFillHover">0.9</sys:Double>
+    <sys:Double x:Key="OpacityFillPressed">0.8</sys:Double>
+
+    <!-- A short, soft shadow cast straight down, so the view switch reads as raised without leaving the 33 px status bar. -->
+    <sys:Double x:Key="ViewSwitchShadowBlurRadius">6</sys:Double>
+    <sys:Double x:Key="ViewSwitchShadowDepth">2</sys:Double>
+
+    <!-- Home's drop cover: a nearly opaque base fill so the rows recede, framed by a dashed accent outline with Fluent's 8 px overlay corners. -->
+    <sys:Double x:Key="DropCoverBackgroundOpacity">0.9</sys:Double>
+    <sys:Double x:Key="DropCoverStrokeThickness">2</sys:Double>
+    <DoubleCollection x:Key="DropCoverStrokeDashArray">4 3</DoubleCollection>
+    <sys:Double x:Key="DropCoverCornerRadius">8</sys:Double>
+
+</ResourceDictionary>

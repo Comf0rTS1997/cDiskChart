@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Segoe Fluent Icons / Segoe MDL2 Assets code points. -->
+    <sys:String x:Key="GlyphHardDrive">&#xEDA2;</sys:String>
+    <sys:String x:Key="GlyphUsbDrive">&#xE88E;</sys:String>
+    <sys:String x:Key="GlyphFolder">&#xE8B7;</sys:String>
+    <sys:String x:Key="GlyphFolderOpen">&#xE838;</sys:String>
+    <sys:String x:Key="GlyphDocument">&#xE8A5;</sys:String>
+    <sys:String x:Key="GlyphImage">&#xE91B;</sys:String>
+    <sys:String x:Key="GlyphVideo">&#xE714;</sys:String>
+    <sys:String x:Key="GlyphAudio">&#xE8D6;</sys:String>
+    <sys:String x:Key="GlyphArchive">&#xF012;</sys:String>
+    <sys:String x:Key="GlyphCode">&#xE943;</sys:String>
+    <sys:String x:Key="GlyphApplication">&#xECAA;</sys:String>
+    <sys:String x:Key="GlyphSystem">&#xE770;</sys:String>
+    <sys:String x:Key="GlyphFile">&#xE7C3;</sys:String>
+    <sys:String x:Key="GlyphFreeSpace">&#xEA3A;</sys:String>
+    <sys:String x:Key="GlyphHidden">&#xED1A;</sys:String>
+    <sys:String x:Key="GlyphLock">&#xE72E;</sys:String>
+
+    <sys:String x:Key="GlyphBack">&#xE72B;</sys:String>
+    <sys:String x:Key="GlyphForward">&#xE72A;</sys:String>
+    <sys:String x:Key="GlyphUp">&#xE74A;</sys:String>
+    <sys:String x:Key="GlyphHome">&#xE80F;</sys:String>
+    <sys:String x:Key="GlyphChevronRight">&#xE76C;</sys:String>
+    <sys:String x:Key="GlyphRefresh">&#xE72C;</sys:String>
+    <sys:String x:Key="GlyphExport">&#xEDE1;</sys:String>
+    <sys:String x:Key="GlyphSettings">&#xE713;</sys:String>
+    <sys:String x:Key="GlyphClose">&#xE711;</sys:String>
+    <sys:String x:Key="GlyphAdd">&#xE710;</sys:String>
+    <sys:String x:Key="GlyphDelete">&#xE74D;</sys:String>
+    <sys:String x:Key="GlyphWarning">&#xE7BA;</sys:String>
+    <sys:String x:Key="GlyphCopy">&#xE8C8;</sys:String>
+    <sys:String x:Key="GlyphOpen">&#xE8A7;</sys:String>
+    <sys:String x:Key="GlyphInfo">&#xE946;</sys:String>
+    <sys:String x:Key="GlyphShield">&#xEA18;</sys:String>
+    <sys:String x:Key="GlyphCollector">&#xE7BF;</sys:String>
+    <sys:String x:Key="GlyphScan">&#xE773;</sys:String>
+    <sys:String x:Key="GlyphPause">&#xE769;</sys:String>
+    <sys:String x:Key="GlyphResume">&#xE768;</sys:String>
+    <sys:String x:Key="GlyphCloud">&#xE753;</sys:String>
+    <sys:String x:Key="GlyphLink">&#xE71B;</sys:String>
+    <sys:String x:Key="GlyphClearAll">&#xE894;</sys:String>
+    <sys:String x:Key="GlyphColor">&#xE790;</sys:String>
+    <sys:String x:Key="GlyphUsage">&#xEB05;</sys:String>
+    <sys:String x:Key="GlyphGrowth">&#xE9D2;</sys:String>
+
+</ResourceDictionary>

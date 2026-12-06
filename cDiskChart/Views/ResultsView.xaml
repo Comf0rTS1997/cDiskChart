@@ -1,0 +1,406 @@
+<UserControl x:Class="cDiskChart.Views.ResultsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:cDiskChart.ViewModels"
+             xmlns:views="clr-namespace:cDiskChart.Views"
+             xmlns:controls="clr-namespace:cDiskChart.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ResultsViewModel}">
+
+    <UserControl.Resources>
+        <!-- Rows may share one instance, so DataContext follows the row that opened it; the chart sets it in code. -->
+        <!-- Growth screens hide the removal group, because their sizes are growth and would mislead a delete prompt. -->
+        <ContextMenu x:Key="NodeContextMenu"
+                     x:Shared="False"
+                     DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Reveal in Explorer" Command="{Binding Actions.RevealCommand}" CommandParameter="{Binding Node}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphFolderOpen}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Open" Command="{Binding Actions.OpenCommand}" CommandParameter="{Binding Node}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphOpen}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Copy path" Command="{Binding Actions.CopyPathCommand}" CommandParameter="{Binding Node}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphCopy}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Properties" Command="{Binding Actions.PropertiesCommand}" CommandParameter="{Binding Node}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphInfo}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator Visibility="{Binding Actions.AllowsRemoval, Converter={StaticResource BoolToVisibility}}" />
+            <MenuItem Header="Add to Collector"
+                      InputGestureText="Del"
+                      Command="{Binding Actions.AddToCollectorCommand}"
+                      CommandParameter="{Binding Node}"
+                      Visibility="{Binding Actions.AllowsRemoval, Converter={StaticResource BoolToVisibility}}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphCollector}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Delete…"
+                      InputGestureText="Shift+Del"
+                      Command="{Binding Actions.DeleteCommand}"
+                      CommandParameter="{Binding Node}"
+                      Visibility="{Binding Actions.AllowsRemoval, Converter={StaticResource BoolToVisibility}}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphDelete}" />
+                </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Scan this folder" Command="{Binding Actions.ScanFolderCommand}" CommandParameter="{Binding Node}">
+                <MenuItem.Icon>
+                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphScan}" />
+                </MenuItem.Icon>
+            </MenuItem>
+        </ContextMenu>
+
+        <!-- Dense Fluent list item; hovering a chart slice lights the matching row -->
+        <Style x:Key="ResultsRowStyle" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="ContextMenu" Value="{StaticResource NodeContextMenu}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="{StaticResource PaddingListRow}" />
+            <Setter Property="MinHeight" Value="{StaticResource NoMinimumSize}" />
+            <EventSetter Event="MouseEnter" Handler="OnRowMouseEnter" />
+            <EventSetter Event="MouseLeave" Handler="OnRowMouseLeave" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHovered}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="ResultsRowTemplate" DataType="{x:Type vm:ResultsItemViewModel}">
+            <Grid Background="{DynamicResource SubtleFillColorTransparentBrush}">
+                <Grid.InputBindings>
+                    <MouseBinding Gesture="LeftDoubleClick"
+                                  Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                  CommandParameter="{Binding}" />
+                </Grid.InputBindings>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource IconColumnGridWidth}" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="{StaticResource PercentColumnGridWidth}" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="RowGlyph"
+                           Grid.RowSpan="2"
+                           Style="{StaticResource GlyphTextStyle}"
+                           HorizontalAlignment="Left"
+                           Text="{Binding Category, Converter={StaticResource CategoryToGlyph}}"
+                           Foreground="{Binding Category, Converter={StaticResource CategoryToBrush}}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource BodyTextStyle}" ToolTip="{Binding Name}">
+                    <Run Text="{Binding Name, Mode=OneWay}" />
+                    <Run Text="{Binding DetailText, Mode=OneWay}"
+                         FontSize="{DynamicResource CaptionTextBlockFontSize}"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </TextBlock>
+                <TextBlock Grid.Column="2"
+                           Style="{StaticResource BodyStrongTextStyle}"
+                           HorizontalAlignment="Right"
+                           Margin="{StaticResource GapLeft}"
+                           Text="{Binding SizeText}" />
+                <TextBlock Grid.Column="3"
+                           Style="{StaticResource CaptionTextStyle}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Text="{Binding PercentText}" />
+                <ProgressBar Grid.Row="1"
+                             Grid.Column="1"
+                             Grid.ColumnSpan="3"
+                             Style="{StaticResource UsageBarStyle}"
+                             Value="{Binding Fraction, Mode=OneWay}"
+                             Foreground="{Binding Category, Converter={StaticResource CategoryToBrush}}" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding AccessDenied}" Value="True">
+                    <Setter TargetName="RowGlyph" Property="Text" Value="{StaticResource GlyphLock}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCloudOnly}" Value="True">
+                    <Setter TargetName="RowGlyph" Property="Text" Value="{StaticResource GlyphCloud}" />
+                    <Setter TargetName="RowGlyph" Property="ToolTip" Value="Online-only cloud file: it takes no space on this disk" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsHardLinkDuplicate}" Value="True">
+                    <Setter TargetName="RowGlyph" Property="Text" Value="{StaticResource GlyphLink}" />
+                    <Setter TargetName="RowGlyph" Property="ToolTip" Value="Hard link: its size is counted at another link to the same file" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <Style x:Key="CrumbButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+            <Setter Property="Padding" Value="{StaticResource PaddingChip}" />
+        </Style>
+
+        <DataTemplate x:Key="BreadcrumbTemplate" DataType="{x:Type vm:ResultsBreadcrumbItem}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="Chevron"
+                           Style="{StaticResource GlyphTextStyle}"
+                           FontSize="{DynamicResource CaptionTextBlockFontSize}"
+                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                           Text="{StaticResource GlyphChevronRight}" />
+                <Button x:Name="CrumbButton"
+                        Style="{StaticResource CrumbButtonStyle}"
+                        Content="{Binding Name}"
+                        Command="{Binding DataContext.NavigateToCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding Node}" />
+                <TextBlock x:Name="CrumbCurrent"
+                           Style="{StaticResource BodyStrongTextStyle}"
+                           VerticalAlignment="Center"
+                           Margin="{StaticResource PaddingChip}"
+                           Text="{Binding Name}"
+                           Visibility="Collapsed" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                    <Setter TargetName="Chevron" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="CrumbButton" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="CrumbCurrent" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Compact Fluent toggle, checked while its file type filters the view -->
+        <Style x:Key="LegendChipStyle" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+            <Setter Property="Padding" Value="{StaticResource PaddingChip}" />
+            <Setter Property="Margin" Value="{StaticResource GapChip}" />
+            <Setter Property="FontSize" Value="{DynamicResource CaptionTextBlockFontSize}" />
+        </Style>
+
+        <DataTemplate x:Key="LegendChipTemplate" DataType="{x:Type vm:ResultsLegendItemViewModel}">
+            <ToggleButton Style="{StaticResource LegendChipStyle}"
+                          IsChecked="{Binding IsActive, Mode=OneWay}"
+                          Command="{Binding DataContext.ToggleCategoryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                          CommandParameter="{Binding}"
+                          ToolTip="Show only this file type; click again to show everything">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="LegendDot"
+                             Width="{StaticResource LegendDotSize}"
+                             Height="{StaticResource LegendDotSize}"
+                             VerticalAlignment="Center"
+                             Margin="{StaticResource GapRightSmall}"
+                             Fill="{Binding Category, Converter={StaticResource CategoryToBrush}}" />
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Margin="{StaticResource GapLeftSmall}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding TotalText}" />
+                </StackPanel>
+            </ToggleButton>
+            <DataTemplate.Triggers>
+                <!-- The chart leaves free space unpainted, so its dot is hollow too -->
+                <DataTrigger Binding="{Binding Category}" Value="FreeSpace">
+                    <Setter TargetName="LegendDot" Property="Fill" Value="{x:Null}" />
+                    <Setter TargetName="LegendDot" Property="Stroke" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- The Fluent TextBox has no placeholder, so a hint sits on top while the box is empty -->
+        <Style x:Key="SearchPlaceholderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="{StaticResource PaddingSearchHint}" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SearchText}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="{StaticResource SidePanelGridWidth}" MinWidth="{StaticResource SidePanelMinWidth}" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Parts start collapsed and appear one per frame, so building the screen never blocks the UI long -->
+        <Grid x:Name="ChartArea" Margin="{StaticResource GapPanel}" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="{StaticResource GapRightSmall}">
+                    <Button Style="{StaticResource IconButtonStyle}" Tag="{StaticResource GlyphBack}" Command="{Binding BackCommand}" ToolTip="Back (Alt+Left)" />
+                    <Button Style="{StaticResource IconButtonStyle}" Tag="{StaticResource GlyphForward}" Command="{Binding ForwardCommand}" ToolTip="Forward (Alt+Right)" />
+                    <Button Style="{StaticResource IconButtonStyle}" Tag="{StaticResource GlyphUp}" Command="{Binding NavigateUpCommand}" ToolTip="Up one level (Backspace)" />
+                </StackPanel>
+                <Button DockPanel.Dock="Right" Command="{Binding ToggleColorModeCommand}" Margin="{StaticResource GapLeftSmall}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                            <Setter Property="Tag" Value="{StaticResource GlyphColor}" />
+                            <Setter Property="Content" Value="Colors: folders" />
+                            <Setter Property="ToolTip" Value="Chart colors follow top-level folders; click to color by file type" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ColorByFileType}" Value="True">
+                                    <Setter Property="Content" Value="Colors: file types" />
+                                    <Setter Property="ToolTip" Value="Chart colors follow file types (see legend); click to color by folder" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Breadcrumbs}" ItemTemplate="{StaticResource BreadcrumbTemplate}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Host brushes use Fluent tokens to suit Light and Dark; slice and collector-outline colours stay the chart's own. -->
+            <controls:SunburstControl x:Name="Chart"
+                                      Grid.Row="1"
+                                      Margin="{StaticResource GapTopSmall}"
+                                      Root="{Binding CurrentNode}"
+                                      HoveredNode="{Binding HoveredNode, Mode=TwoWay}"
+                                      SelectedNode="{Binding SelectedNode, Mode=TwoWay}"
+                                      HighlightedNodes="{Binding Collector.Nodes}"
+                                      CategoryFilter="{Binding CategoryFilter}"
+                                      SearchText="{Binding AppliedSearchText}"
+                                      SizePrefix="{Binding ChartSizePrefix}"
+                                      SkipsOpeningUnfold="{Binding Path=(controls:ScreenTransitionHost.ArrivesSettled), RelativeSource={RelativeSource Self}}"
+                                      NodeClickCommand="{Binding NavigateToCommand}"
+                                      CenterClickCommand="{Binding NavigateUpCommand}"
+                                      CenterBrush="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                      LabelBrush="{DynamicResource TextFillColorPrimaryBrush}"
+                                      SelectionBrush="{DynamicResource TextFillColorPrimaryBrush}"
+                                      HoverBrush="{DynamicResource TextFillColorDisabledBrush}"
+                                      NodeContextRequested="OnChartNodeContextRequested"
+                                      NodeDragStarted="OnChartNodeDragStarted">
+                <controls:SunburstControl.Style>
+                    <Style TargetType="controls:SunburstControl">
+                        <Setter Property="ColorMode" Value="Branch" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ColorByFileType}" Value="True">
+                                <Setter Property="ColorMode" Value="Category" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsGrowthEmpty}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </controls:SunburstControl.Style>
+            </controls:SunburstControl>
+
+            <!-- Replaces the chart when nothing grew, because an empty ring would look like a failed scan -->
+            <TextBlock Grid.Row="1"
+                       Style="{StaticResource CaptionTextStyle}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Text="{Binding GrowthEmptyText}"
+                       Visibility="{Binding IsGrowthEmpty, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <GridSplitter Grid.Column="1" Style="{StaticResource PanelSplitterStyle}" />
+
+        <!-- Side panel: search, sorted list, legend -->
+        <Border x:Name="SidePanel" Grid.Column="2" Style="{StaticResource PanelStyle}" Margin="{StaticResource SidePanelMargin}" Visibility="Collapsed">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel>
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource IconButtonStyle}"
+                            Tag="{StaticResource GlyphClose}"
+                            Margin="{StaticResource GapLeftSmall}"
+                            Command="{Binding ClearFiltersCommand}"
+                            ToolTip="Clear search and file-type filter (Esc)" />
+                    <Grid>
+                        <TextBox x:Name="SearchBox"
+                                 MinWidth="{StaticResource SearchBoxMinWidth}"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Style="{StaticResource SearchPlaceholderStyle}" Text="Search this folder (Ctrl+F)" />
+                    </Grid>
+                </DockPanel>
+
+                <!-- Folded into the side panel: no chart room taken, one click away, and it filters the list in view -->
+                <Expander Grid.Row="1" Margin="{StaticResource GapTop}" Header="{Binding LegendTitle}">
+                    <ItemsControl Focusable="False" ItemsSource="{Binding Legend}" ItemTemplate="{StaticResource LegendChipTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Expander>
+
+                <DockPanel Grid.Row="2" Margin="{StaticResource GapTop}">
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            VerticalAlignment="Center"
+                            Tag="{StaticResource GlyphAdd}"
+                            Content="Collect"
+                            Command="{Binding AddSelectedToCollectorCommand}"
+                            ToolTip="Add the selected item to the Collector (Del)"
+                            Visibility="{Binding Actions.AllowsRemoval, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Style="{StaticResource BodyStrongTextStyle}" VerticalAlignment="Center" ToolTip="{Binding ListSubtitle}">
+                        <Run Text="{Binding ListTitle, Mode=OneWay}" />
+                        <Run Text="{Binding ListSubtitle, Mode=OneWay}"
+                             FontWeight="Normal"
+                             FontSize="{DynamicResource CaptionTextBlockFontSize}"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </TextBlock>
+                </DockPanel>
+
+                <ListBox x:Name="ItemsList"
+                         Grid.Row="3"
+                         Margin="{StaticResource GapTopSmall}"
+                         Background="{DynamicResource SubtleFillColorTransparentBrush}"
+                         BorderThickness="{StaticResource ThicknessNone}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel"
+                         ItemContainerStyle="{StaticResource ResultsRowStyle}"
+                         ItemTemplate="{StaticResource ResultsRowTemplate}"
+                         ItemsSource="{Binding Items}"
+                         SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                         SelectionChanged="OnListSelectionChanged"
+                         PreviewMouseLeftButtonDown="OnListPreviewMouseLeftButtonDown"
+                         PreviewMouseMove="OnListPreviewMouseMove">
+                    <ListBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding OpenItemCommand}" CommandParameter="{Binding SelectedItem}" />
+                    </ListBox.InputBindings>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <!-- Collector shelf; the wrapper hides it on growth screens, since the reveal in code-behind owns the shelf's own visibility -->
+        <Border Grid.Row="1"
+                Grid.ColumnSpan="3"
+                Visibility="{Binding Actions.AllowsRemoval, Converter={StaticResource BoolToVisibility}}">
+            <views:CollectorView x:Name="CollectorShelf"
+                                 Visibility="Collapsed"
+                                 Margin="{StaticResource CollectorMargin}"
+                                 DataContext="{Binding Collector}" />
+        </Border>
+    </Grid>
+</UserControl>

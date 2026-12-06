@@ -1,0 +1,24 @@
+<!-- cDiskChart — disk usage sunburst donut, small master -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="dc-folder" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8AB4FA"/><stop offset="1" stop-color="#1468F4"/></linearGradient>
+    <linearGradient id="dc-code" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#58D8CC"/><stop offset="1" stop-color="#229288"/></linearGradient>
+    <linearGradient id="dc-docs" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#F6D587"/><stop offset="1" stop-color="#EEAD15"/></linearGradient>
+    <linearGradient id="dc-images" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#EF9EC7"/><stop offset="1" stop-color="#DD3689"/></linearGradient>
+    <linearGradient id="dc-free" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#E3E8EE"/><stop offset="1" stop-color="#B9C3CF"/></linearGradient>
+    <filter id="dc-shHero" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="k"/><feOffset in="k" dy="3" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.24"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g id="dc-hero" filter="url(#dc-shHero)">
+    <path d="M136,70.2L136,25.7A8,8 0 0 1 145.2,17.8A111.5,111.5 0 0 1 212,201.3A8,8 0 0 1 199.9,201.2L171.3,167.2A8,8 0 0 1 170.8,157.5A52,52 0 0 0 141.9,77.9A8,8 0 0 1 136,70.2Z" fill="url(#dc-folder)"/>
+    <path d="M159,177.4L187.6,211.5A8,8 0 0 1 185.6,223.5A111.5,111.5 0 0 1 78.9,228.1A8,8 0 0 1 75.9,216.4L101.4,180A8,8 0 0 1 110.6,177A52,52 0 0 0 149.6,175.3A8,8 0 0 1 159,177.4Z" fill="url(#dc-code)"/>
+    <path d="M88.3,170.8L62.8,207.2A8,8 0 0 1 50.7,208.4A111.5,111.5 0 0 1 17.8,145.2A8,8 0 0 1 25.7,136L70.2,136A8,8 0 0 1 77.9,141.9A52,52 0 0 0 87.9,161.1A8,8 0 0 1 88.3,170.8Z" fill="url(#dc-docs)"/>
+    <path d="M70.2,120L25.7,120A8,8 0 0 1 17.8,110.8A111.5,111.5 0 0 1 37.9,62.3A8,8 0 0 1 50,61.4L81.5,92.8A8,8 0 0 1 82.8,102.4A52,52 0 0 0 77.9,114.1A8,8 0 0 1 70.2,120Z" fill="url(#dc-images)"/>
+    <path d="M92.8,81.5L61.4,50A8,8 0 0 1 62.3,37.9A111.5,111.5 0 0 1 110.8,17.8A8,8 0 0 1 120,25.7L120,70.2A8,8 0 0 1 114.1,77.9A52,52 0 0 0 102.4,82.8A8,8 0 0 1 92.8,81.5Z" fill="url(#dc-free)"/>
+  </g>
+</svg>

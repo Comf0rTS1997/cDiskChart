@@ -1,0 +1,38 @@
+<!-- cDiskChart — disk usage sunburst in front of a drive -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="dc-folder" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8AB4FA"/><stop offset="1" stop-color="#1468F4"/></linearGradient>
+    <linearGradient id="dc-code" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#58D8CC"/><stop offset="1" stop-color="#229288"/></linearGradient>
+    <linearGradient id="dc-docs" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#F6D587"/><stop offset="1" stop-color="#EEAD15"/></linearGradient>
+    <linearGradient id="dc-images" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#EF9EC7"/><stop offset="1" stop-color="#DD3689"/></linearGradient>
+    <linearGradient id="dc-free" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#E3E8EE"/><stop offset="1" stop-color="#B9C3CF"/></linearGradient>
+    <linearGradient id="dc-apps" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#A0D888"/><stop offset="1" stop-color="#5BAD39"/></linearGradient>
+    <linearGradient id="dc-paper" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EDF3"/></linearGradient>
+    <filter id="dc-shBase" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="k"/><feOffset in="k" dy="4" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.2"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="dc-shHero" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="k"/><feOffset in="k" dy="6" result="ko"/>
+      <feComponentTransfer in="ko" result="ks"><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="a"/><feOffset in="a" dy="1" result="ao"/>
+      <feComponentTransfer in="ao" result="as"><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
+      <feMerge><feMergeNode in="ks"/><feMergeNode in="as"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g id="dc-base" filter="url(#dc-shBase)">
+    <rect x="20" y="132" width="216" height="90" rx="22" fill="url(#dc-paper)" stroke="#0B2140" stroke-opacity="0.16" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="38" y="198" width="44" height="12" rx="6" fill="#C7D0DC"/>
+    <circle cx="212" cy="204" r="7" fill="url(#dc-apps)"/>
+  </g>
+  <g id="dc-hero" filter="url(#dc-shHero)">
+    <path d="M133,66.8L133,42.2A8,8 0 0 1 142.4,34.3A80,80 0 0 1 189.6,164A8,8 0 0 1 177.4,164L161.5,145.2A8,8 0 0 1 161,135.5A40,40 0 0 0 138.8,74.5A8,8 0 0 1 133,66.8Z" fill="url(#dc-folder)"/>
+    <path d="M153.9,151.6L169.7,170.5A8,8 0 0 1 167.5,182.6A80,80 0 0 1 94.7,185.7A8,8 0 0 1 91.5,173.9L105.6,153.7A8,8 0 0 1 114.8,150.8A40,40 0 0 0 144.5,149.5A8,8 0 0 1 153.9,151.6Z" fill="url(#dc-code)"/>
+    <path d="M97.4,148L83.3,168.1A8,8 0 0 1 71,169.2A80,80 0 0 1 49.3,127.4A8,8 0 0 1 57.2,118L81.8,118A8,8 0 0 1 89.5,123.8A40,40 0 0 0 97,138.3A8,8 0 0 1 97.4,148Z" fill="url(#dc-docs)"/>
+    <path d="M81.8,108L57.2,108A8,8 0 0 1 49.3,98.6A80,80 0 0 1 62.1,67.6A8,8 0 0 1 74.4,66.5L91.8,83.9A8,8 0 0 1 93.1,93.4A40,40 0 0 0 89.5,102.2A8,8 0 0 1 81.8,108Z" fill="url(#dc-images)"/>
+    <path d="M98.9,76.8L81.5,59.4A8,8 0 0 1 82.6,47.1A80,80 0 0 1 113.6,34.3A8,8 0 0 1 123,42.2L123,66.8A8,8 0 0 1 117.2,74.5A40,40 0 0 0 108.4,78.1A8,8 0 0 1 98.9,76.8Z" fill="url(#dc-free)"/>
+  </g>
+</svg>

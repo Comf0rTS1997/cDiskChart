@@ -1,0 +1,41 @@
+<Window x:Class="cDiskChart.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:cDiskChart.ViewModels"
+        xmlns:views="clr-namespace:cDiskChart.Views"
+        xmlns:shell="clr-namespace:cDiskChart.Shell"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="cDiskChart"
+        Width="{StaticResource WindowDefaultWidth}"
+        Height="{StaticResource WindowDefaultHeight}"
+        MinWidth="{StaticResource WindowMinWidth}"
+        MinHeight="{StaticResource WindowMinHeight}"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        shell:TitleBarFrame.IsMeasured="True">
+
+    <!-- Content extends under the caption; the whole window stays glass so Mica fills it and DWM still draws the caption buttons. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="{StaticResource TitleBarCaptionHeight}"
+                      ResizeBorderThickness="{StaticResource TitleBarResizeBorderThickness}"
+                      GlassFrameThickness="-1"
+                      UseAeroCaptionButtons="True" />
+    </WindowChrome.WindowChrome>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Back" Command="{Binding NavigateUpCommand}" />
+        <KeyBinding Key="Left" Modifiers="Alt" Command="{Binding NavigateBackCommand}" />
+        <KeyBinding Key="Right" Modifiers="Alt" Command="{Binding NavigateForwardCommand}" />
+        <KeyBinding Key="Delete" Command="{Binding AddSelectionToCollectorCommand}" />
+        <KeyBinding Key="Delete" Modifiers="Shift" Command="{Binding DeleteSelectionCommand}" />
+        <KeyBinding Key="F5" Command="{Binding RescanCommand}" />
+        <KeyBinding Key="F" Modifiers="Control" Command="{Binding FocusSearchCommand}" />
+        <KeyBinding Key="E" Modifiers="Control" Command="{Binding ExportCsvCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding EscapeCommand}" />
+    </Window.InputBindings>
+
+    <views:ShellView Margin="{Binding Path=(shell:TitleBarFrame.ContentMargin), RelativeSource={RelativeSource AncestorType=Window}}" />
+</Window>

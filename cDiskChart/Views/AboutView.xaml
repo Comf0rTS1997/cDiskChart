@@ -1,0 +1,126 @@
+<UserControl x:Class="cDiskChart.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:cDiskChart.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:AboutViewModel}"
+             Width="{StaticResource AboutBodyWidth}"
+             Height="{StaticResource AboutBodyHeight}">
+
+    <UserControl.Resources>
+        <!-- A legal text takes the overview's place; the view's fixed size keeps the card from resizing between the two -->
+        <Style x:Key="AboutOverviewStyle" TargetType="Grid">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDocumentShown}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AboutDocumentTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- Headings open a new part of the text with more room above; list items hang behind a bullet -->
+        <DataTemplate DataType="{x:Type vm:AboutDocumentBlock}">
+            <DockPanel x:Name="Block" Margin="{StaticResource GapTop}">
+                <TextBlock x:Name="Bullet"
+                           DockPanel.Dock="Left"
+                           Style="{StaticResource AboutDocumentTextStyle}"
+                           Margin="{StaticResource GapRight}"
+                           Visibility="Collapsed"
+                           Text="&#x2022;" />
+                <TextBlock x:Name="Text" Style="{StaticResource AboutDocumentTextStyle}" Text="{Binding Text}" />
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:AboutDocumentBlockKind.Heading}">
+                    <Setter TargetName="Block" Property="Margin" Value="{StaticResource GapTopLarge}" />
+                    <Setter TargetName="Text" Property="Style" Value="{StaticResource SubtitleTextStyle}" />
+                    <Setter TargetName="Text" Property="TextWrapping" Value="Wrap" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:AboutDocumentBlockKind.Subheading}">
+                    <Setter TargetName="Block" Property="Margin" Value="{StaticResource GapTopLarge}" />
+                    <Setter TargetName="Text" Property="Style" Value="{StaticResource BodyStrongTextStyle}" />
+                    <Setter TargetName="Text" Property="TextWrapping" Value="Wrap" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:AboutDocumentBlockKind.ListItem}">
+                    <Setter TargetName="Block" Property="Margin" Value="{StaticResource GapTopSmall}" />
+                    <Setter TargetName="Bullet" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid Style="{StaticResource AboutOverviewStyle}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel VerticalAlignment="Center">
+                <Image Source="{StaticResource AppLogoImage}"
+                       Width="{StaticResource AboutLogoSize}"
+                       Height="{StaticResource AboutLogoSize}" />
+                <TextBlock Style="{StaticResource TitleTextStyle}"
+                           Margin="{StaticResource GapTopMedium}"
+                           HorizontalAlignment="Center"
+                           Text="{Binding ProductName}" />
+                <TextBlock Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" Text="{Binding VersionText}" />
+                <TextBlock Style="{StaticResource SecondaryTextStyle}"
+                           Margin="{StaticResource GapTopLarge}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           Text="See what fills your disks, and what grew since your last scan." />
+            </StackPanel>
+
+            <Border Grid.Row="1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="{StaticResource BorderTop}">
+                <StackPanel Margin="{StaticResource GapTopMedium}" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" Text="{Binding CopyrightText}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="{StaticResource GapTopSmall}">
+                        <Button Style="{StaticResource LinkButtonStyle}"
+                                FontSize="{DynamicResource CaptionTextBlockFontSize}"
+                                Content="License (MIT)"
+                                ToolTip="Show the license cDiskChart is released under"
+                                Command="{Binding ShowLicenseCommand}" />
+                        <Button Style="{StaticResource LinkButtonStyle}"
+                                FontSize="{DynamicResource CaptionTextBlockFontSize}"
+                                Content="Third-party notices"
+                                ToolTip="Show the notices of the software cDiskChart ships with"
+                                Command="{Binding ShowNoticesCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <DockPanel x:Name="DocumentPanel"
+                   Visibility="{Binding IsDocumentShown, Converter={StaticResource BoolToVisibility}}"
+                   IsVisibleChanged="OnDocumentPanelIsVisibleChanged">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                <Button x:Name="BackButton"
+                        Style="{StaticResource IconButtonStyle}"
+                        Margin="{StaticResource IconButtonLeadingOutdent}"
+                        Tag="{StaticResource GlyphBack}"
+                        ToolTip="Back to About"
+                        AutomationProperties.Name="Back"
+                        Command="{Binding ShowOverviewCommand}" />
+                <TextBlock Style="{StaticResource BodyStrongTextStyle}"
+                           Margin="{StaticResource GapLeftSmall}"
+                           VerticalAlignment="Center"
+                           Text="{Binding Document.Title}" />
+            </StackPanel>
+            <ScrollViewer x:Name="DocumentScroller"
+                          Margin="{StaticResource GapTopSmall}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          Focusable="True"
+                          AutomationProperties.Name="{Binding Document.Title}">
+                <ItemsControl Margin="{StaticResource VerticalScrollBarClearance}" Focusable="False" ItemsSource="{Binding Document.Blocks}" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

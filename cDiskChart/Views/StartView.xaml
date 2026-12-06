@@ -1,0 +1,331 @@
+<UserControl x:Class="cDiskChart.Views.StartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:cDiskChart.ViewModels"
+             xmlns:controls="clr-namespace:cDiskChart.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:StartViewModel}">
+
+    <UserControl.Resources>
+        <Style x:Key="RowGlyphStyle" TargetType="TextBlock" BasedOn="{StaticResource GlyphTextStyle}">
+            <Setter Property="FontSize" Value="{StaticResource FontSizeIconLarge}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <Style x:Key="DriveGlyphStyle" TargetType="TextBlock" BasedOn="{StaticResource RowGlyphStyle}">
+            <Setter Property="Text" Value="{StaticResource GlyphHardDrive}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsRemovable}" Value="True">
+                    <Setter Property="Text" Value="{StaticResource GlyphUsbDrive}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Usage bar and free space turn to the caution colour once a drive is 80 % full -->
+        <Style x:Key="DriveUsageBarStyle" TargetType="ProgressBar" BasedOn="{StaticResource UsageBarStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsNearlyFull}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DriveFreeTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsNearlyFull}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Binds a ScanningViewModel; a paused scan's summary takes the caution colour along with its bar -->
+        <Style x:Key="ScanSummaryTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ScannedNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+            <Setter Property="Visibility" Value="{Binding IsScanned, Converter={StaticResource BoolToVisibility}}" />
+        </Style>
+
+        <!-- "Scan" for a location without a kept result; Open and Rescan once it has one -->
+        <Style x:Key="ScanButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentIconButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsScanned}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PauseButtonStyle" TargetType="Button" BasedOn="{StaticResource StandardIconButtonStyle}">
+            <Setter Property="ToolTip" Value="Pause" />
+            <Setter Property="AutomationProperties.Name" Value="Pause" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Scan.IsPaused}" Value="True">
+                    <Setter Property="ToolTip" Value="Resume" />
+                    <Setter Property="AutomationProperties.Name" Value="Resume" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Idle: Scan, or Open and Rescan once a result is kept. Scanning: pause, cancel and the full scanning screen. -->
+        <DataTemplate x:Key="RowActionsTemplate" DataType="{x:Type vm:StartLocationViewModel}">
+            <controls:StateMorph HorizontalAlignment="Right" IsSecondary="{Binding IsScanning}">
+                <controls:StateMorph.PrimaryContent>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource ScanButtonStyle}"
+                                Tag="{StaticResource GlyphScan}"
+                                ToolTip="Scan"
+                                AutomationProperties.Name="Scan"
+                                Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" />
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsScanned, Converter={StaticResource BoolToVisibility}}">
+                            <Button Style="{StaticResource AccentGlyphButtonStyle}"
+                                    Tag="{StaticResource GlyphOpen}"
+                                    Content="Open"
+                                    Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip="Show the result kept from the last scan" />
+                            <Button Style="{StaticResource GlyphButtonStyle}"
+                                    Tag="{StaticResource GlyphRefresh}"
+                                    Content="Rescan"
+                                    Margin="{StaticResource GapLeft}"
+                                    Command="{Binding DataContext.RescanCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip="Scan again; the kept result is replaced only if the new scan finishes" />
+                        </StackPanel>
+                    </StackPanel>
+                </controls:StateMorph.PrimaryContent>
+                <controls:StateMorph.SecondaryContent>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <!-- The glyph itself morphs, so pause and resume cross-fade instead of swapping in one frame -->
+                        <Button Style="{StaticResource PauseButtonStyle}" ContentTemplate="{x:Null}" Command="{Binding Scan.PauseCommand}">
+                            <controls:StateMorph IsSecondary="{Binding Scan.IsPaused}">
+                                <controls:StateMorph.PrimaryContent>
+                                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphPause}" />
+                                </controls:StateMorph.PrimaryContent>
+                                <controls:StateMorph.SecondaryContent>
+                                    <TextBlock Style="{StaticResource GlyphTextStyle}" Text="{StaticResource GlyphResume}" />
+                                </controls:StateMorph.SecondaryContent>
+                            </controls:StateMorph>
+                        </Button>
+                        <Button Style="{StaticResource StandardIconButtonStyle}"
+                                Tag="{StaticResource GlyphClose}"
+                                Margin="{StaticResource GapLeft}"
+                                ToolTip="Cancel scan (Esc)"
+                                AutomationProperties.Name="Cancel scan"
+                                Command="{Binding Scan.CancelCommand}" />
+                        <Button Style="{StaticResource AccentGlyphButtonStyle}"
+                                Tag="{StaticResource GlyphOpen}"
+                                Content="Open"
+                                Margin="{StaticResource GapLeft}"
+                                ToolTip="Watch the results build up while the scan runs"
+                                Command="{Binding DataContext.ShowScanDetailsCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                    </StackPanel>
+                </controls:StateMorph.SecondaryContent>
+            </controls:StateMorph>
+        </DataTemplate>
+
+        <!-- A running scan in the row's bar column: its progress, and the percentage and time left under it -->
+        <DataTemplate x:Key="RowScanProgressTemplate" DataType="{x:Type vm:StartLocationViewModel}">
+            <StackPanel DataContext="{Binding Scan}">
+                <ProgressBar Style="{StaticResource ScanProgressBarStyle}" />
+                <controls:ScanningGlyphText TextStyle="{StaticResource ScanSummaryTextStyle}"
+                                            HorizontalAlignment="Right"
+                                            Margin="{StaticResource GapTopSmall}"
+                                            Text="{Binding SummaryText}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:StartDriveViewModel}">
+            <Border Style="{StaticResource RowCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource IconColumnGridWidth}" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="{StaticResource RowActionsGridWidth}" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource DriveGlyphStyle}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="{StaticResource GapLeftLarge}">
+                        <TextBlock Style="{StaticResource BodyStrongTextStyle}" Text="{Binding Name}" />
+                        <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{Binding DetailText}" />
+                        <TextBlock Style="{StaticResource ScannedNoteStyle}" Text="{Binding ScannedText}" />
+                    </StackPanel>
+                    <controls:StateMorph Grid.Column="2"
+                                         Width="{StaticResource UsageBarWidth}"
+                                         VerticalAlignment="Center"
+                                         Margin="{StaticResource GapRightLarge}"
+                                         IsSecondary="{Binding IsScanning}">
+                        <controls:StateMorph.PrimaryContent>
+                            <StackPanel>
+                                <ProgressBar Style="{StaticResource DriveUsageBarStyle}" Value="{Binding UsedFraction, Mode=OneWay}" />
+                                <TextBlock Style="{StaticResource DriveFreeTextStyle}" Margin="{StaticResource GapTopSmall}" Text="{Binding FreeText}" />
+                            </StackPanel>
+                        </controls:StateMorph.PrimaryContent>
+                        <controls:StateMorph.SecondaryContent>
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RowScanProgressTemplate}" />
+                        </controls:StateMorph.SecondaryContent>
+                    </controls:StateMorph>
+                    <ContentPresenter Grid.Column="3" VerticalAlignment="Center" Content="{Binding}" ContentTemplate="{StaticResource RowActionsTemplate}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Keeps the drive rows' bar column, empty while idle, so a folder's scan progress lines up with theirs -->
+        <DataTemplate DataType="{x:Type vm:StartFolderViewModel}">
+            <Border Style="{StaticResource RowCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{StaticResource IconColumnGridWidth}" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="{StaticResource RowActionsGridWidth}" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource RowGlyphStyle}" Text="{StaticResource GlyphFolder}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="{StaticResource GapLeftLarge}">
+                        <TextBlock Style="{StaticResource BodyStrongTextStyle}" Text="{Binding Name}" />
+                        <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{Binding DetailText}" ToolTip="{Binding DetailText}" />
+                        <TextBlock Style="{StaticResource ScannedNoteStyle}" Text="{Binding ScannedText}" />
+                    </StackPanel>
+                    <controls:StateMorph Grid.Column="2"
+                                         Width="{StaticResource UsageBarWidth}"
+                                         VerticalAlignment="Center"
+                                         Margin="{StaticResource GapRightLarge}"
+                                         IsSecondary="{Binding IsScanning}">
+                        <controls:StateMorph.SecondaryContent>
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource RowScanProgressTemplate}" />
+                        </controls:StateMorph.SecondaryContent>
+                    </controls:StateMorph>
+                    <ContentPresenter Grid.Column="3" VerticalAlignment="Center" Content="{Binding}" ContentTemplate="{StaticResource RowActionsTemplate}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- A folder dragged in from Explorer scans on drop; the transparent fill lets the gaps between rows take the drag too -->
+    <Grid Background="Transparent"
+          AllowDrop="True"
+          DragEnter="OnFolderDragEnterOrOver"
+          DragOver="OnFolderDragEnterOrOver"
+          DragLeave="OnFolderDragLeave"
+          Drop="OnFolderDrop">
+        <DockPanel Margin="{StaticResource PaddingPage}">
+            <!-- Every control here is 32 px tall with its text 6 px down, so all share one centre line and one baseline -->
+            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="{StaticResource GapTopMedium}">
+                <Button DockPanel.Dock="Left"
+                        Style="{StaticResource GlyphButtonStyle}"
+                        Tag="{StaticResource GlyphFolderOpen}"
+                        Content="Scan Folder…"
+                        Command="{Binding ScanFolderCommand}" />
+                <Button DockPanel.Dock="Left"
+                        Style="{StaticResource CommandBarButtonStyle}"
+                        Tag="{StaticResource GlyphRefresh}"
+                        Content="Refresh drives"
+                        Margin="{StaticResource GapLeft}"
+                        Command="{Binding RefreshCommand}" />
+
+                <!-- Hover or keyboard focus opens the details; Enter or Space moves into them -->
+                <Button x:Name="NoticeButton"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource NoticeButtonStyle}"
+                        Tag="{StaticResource GlyphInfo}"
+                        Content="Protected folders skipped"
+                        AutomationProperties.HelpText="Opens the details and a way to restart as administrator"
+                        Visibility="{Binding IsElevationNoticeVisible, Converter={StaticResource BoolToVisibility}}"
+                        Click="OnNoticeClick"
+                        MouseEnter="OnNoticeMouseEnter"
+                        MouseLeave="OnNoticeMouseLeave"
+                        GotKeyboardFocus="OnNoticeGotKeyboardFocus"
+                        LostKeyboardFocus="OnNoticeLostKeyboardFocus"
+                        PreviewKeyDown="OnNoticePreviewKeyDown"
+                        IsVisibleChanged="OnNoticeIsVisibleChanged" />
+
+                <!-- Placed above the notice, right edges aligned, from code-behind -->
+                <Popup x:Name="NoticePopup"
+                       PlacementTarget="{Binding ElementName=NoticeButton}"
+                       Placement="Custom"
+                       VerticalOffset="{StaticResource FlyoutGap}"
+                       AllowsTransparency="True"
+                       PopupAnimation="Fade"
+                       StaysOpen="True">
+                    <Border x:Name="NoticeFlyout"
+                            Style="{StaticResource FlyoutCardStyle}"
+                            KeyboardNavigation.TabNavigation="Cycle"
+                            KeyboardNavigation.DirectionalNavigation="Contained"
+                            AutomationProperties.Name="Protected folders skipped"
+                            MouseEnter="OnNoticeMouseEnter"
+                            MouseLeave="OnNoticeMouseLeave"
+                            GotKeyboardFocus="OnNoticeGotKeyboardFocus"
+                            LostKeyboardFocus="OnNoticeLostKeyboardFocus"
+                            PreviewKeyDown="OnNoticePreviewKeyDown">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource GlyphTextStyle}"
+                                           Foreground="{DynamicResource SystemFillColorAttentionBrush}"
+                                           Margin="{StaticResource GapRight}"
+                                           Text="{StaticResource GlyphInfo}" />
+                                <TextBlock Style="{StaticResource BodyStrongTextStyle}" Text="Protected folders skipped" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource BodyTextStyle}"
+                                       Margin="{StaticResource GapTop}"
+                                       TextWrapping="Wrap"
+                                       Text="cDiskChart runs without administrator rights, so it can't read protected folders. They show with a lock icon and, on drive scans, count as hidden space." />
+                            <Grid Margin="{StaticResource GapTopLarge}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource AccentGlyphButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Tag="{StaticResource GlyphShield}"
+                                        Content="Restart as administrator"
+                                        Command="{Binding RestartAsAdminCommand}" />
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource GlyphButtonStyle}"
+                                        Margin="{StaticResource GapLeft}"
+                                        Content="Dismiss"
+                                        ToolTip="Hide this notice"
+                                        Command="{Binding DismissElevationNoticeCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </DockPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl Focusable="False" ItemsSource="{Binding Rows}" />
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Shown while an acceptable folder is held over home; never hit-tested, so the rows under it stay the drop target -->
+        <Grid x:Name="DropCover" Visibility="Collapsed" IsHitTestVisible="False">
+            <!-- Its own element, so the fill's opacity leaves the icon and text at full strength -->
+            <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Opacity="{StaticResource DropCoverBackgroundOpacity}" />
+            <Rectangle Margin="{StaticResource PaddingPage}"
+                       Stroke="{DynamicResource AccentFillColorDefaultBrush}"
+                       StrokeThickness="{StaticResource DropCoverStrokeThickness}"
+                       StrokeDashArray="{StaticResource DropCoverStrokeDashArray}"
+                       RadiusX="{StaticResource DropCoverCornerRadius}"
+                       RadiusY="{StaticResource DropCoverCornerRadius}" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource GlyphTextStyle}"
+                           FontSize="{StaticResource FontSizeIconHero}"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                           Text="{StaticResource GlyphFolderOpen}" />
+                <TextBlock Style="{StaticResource SubtitleTextStyle}"
+                           Margin="{StaticResource GapTopMedium}"
+                           TextAlignment="Center"
+                           Text="Drop the folder to start scanning" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
